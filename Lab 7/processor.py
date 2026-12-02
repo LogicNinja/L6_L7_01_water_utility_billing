@@ -1,19 +1,46 @@
+
 def sanitize_meter_id(meter_id):
+    if not isinstance(meter_id, str):
+        return ""
+
     meter_id = meter_id.strip()
     for ch in ['!', '@', '#', '$', '%']:
         meter_id = meter_id.replace(ch, '')
     return meter_id.upper()
 
+
 def parse_consumption_readings(readings_csv):
-    readings = readings_csv.split(',')
-    return [int(r) for r in readings]
+    if not isinstance(readings_csv, str) or not readings_csv.strip():
+        return []
+
+    try:
+        readings = readings_csv.split(',')
+        return [int(r.strip()) for r in readings]
+    except ValueError:
+        return []
+
 
 def format_billing_summary(account_record):
-    parts = account_record.split(':')
-    customer_name = parts[0].strip()
-    units = int(parts[1])
-    zone = parts[2].strip()
-    return f"Customer {customer_name} billed {units * 2} USD in {zone}"
+    if not isinstance(account_record, str):
+        return "Invalid account record"
+
+    try:
+        parts = account_record.split(':')
+        if len(parts) != 3:
+            return "Invalid account record"
+
+        customer_name = parts[0].strip()
+        units = int(parts[1].strip())
+        zone = parts[2].strip()
+
+        if not customer_name or not zone:
+            return "Invalid account record"
+
+        return f"Customer {customer_name} billed {units * 2} USD in {zone}"
+
+    except (ValueError, TypeError):
+        return "Invalid account record"
+
 
 def main():
     print("==== Running sanitize_meter_id ====")
@@ -30,6 +57,7 @@ def main():
     summary_input = input("Enter account record (Name:Usage:Zone): ")
     summary = format_billing_summary(summary_input)
     print("Billing Summary:", summary)
+
 
 if __name__ == "__main__":
     main()
